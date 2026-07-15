@@ -1,0 +1,210 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Chapter 11: Testing Your Code · Python Crash Course (3rd ed.)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#ffffff;--fg:#0d0d0d;--text2:#333333;--mut:#666666;
+  --line:rgba(0,0,0,.05);--line2:rgba(0,0,0,.08);
+  --brand:#18E299;--brand-deep:#0fa76e;--brand-light:#d4fae8;
+  --code-bg:#0d0d0d;--code-fg:#e6edf3;--code-line:#1f1f1f;
+  --radius:16px;--pill:9999px;--maxw:1120px;
+}
+@media (prefers-color-scheme:dark){
+  :root{
+    --bg:#0d0d0d;--fg:#ededed;--text2:#a0a0a0;--mut:#8a8a8a;
+    --line:rgba(255,255,255,.08);--line2:rgba(255,255,255,.13);
+    --brand-light:#0c3b2c;--code-bg:#141414;--code-line:#262626;
+  }
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--fg);
+  font:16px/1.65 Inter,system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
+  -webkit-font-smoothing:antialiased}
+#prog{height:3px;background:var(--line);position:sticky;top:0;z-index:6}
+#prog>i{display:block;height:100%;width:0;background:var(--brand);transition:width .12s}
+header{position:sticky;top:3px;background:color-mix(in srgb,var(--bg) 86%,transparent);
+  backdrop-filter:blur(12px);border-bottom:1px solid var(--line);z-index:5}
+.wrap{max-width:var(--maxw);margin:0 auto;padding:0 24px}
+header .wrap{display:flex;align-items:center;justify-content:space-between;height:56px}
+.brand{display:flex;align-items:center;gap:9px;font-weight:600;letter-spacing:-.01em}
+.brand .dot{width:10px;height:10px;border-radius:50%;background:var(--brand);box-shadow:0 0 0 4px var(--brand-light)}
+#done{font:14px Inter,sans-serif;font-weight:500;color:var(--fg);background:var(--bg);
+  border:1px solid var(--line2);border-radius:var(--pill);padding:7px 16px;cursor:pointer;transition:.15s}
+#done:hover{border-color:var(--brand)}
+#done.on{background:var(--brand);color:#06281d;border-color:var(--brand)}
+.layout{max-width:var(--maxw);margin:0 auto;display:grid;grid-template-columns:232px 1fr;gap:44px;padding:32px 24px 90px}
+.side{border-right:1px solid var(--line);padding-right:20px;position:sticky;top:88px;align-self:start;max-height:calc(100vh - 110px);overflow:auto}
+.side .all{display:block;color:var(--mut);text-decoration:none;font:14px Inter;margin-bottom:14px}
+.side .all:hover{color:var(--brand)}
+#q{width:100%;padding:8px 14px;border:1px solid var(--line2);border-radius:var(--pill);
+  font:14px Inter;background:var(--bg);color:var(--fg);outline:none}
+#q:focus{border-color:var(--brand);box-shadow:0 0 0 3px var(--brand-light)}
+.toc{display:flex;flex-direction:column;margin-top:16px}
+.toc a{display:block;padding:6px 10px;border-radius:8px;color:var(--text2);text-decoration:none;font:13.5px Inter;margin:1px 0}
+.toc a:hover{background:var(--line);color:var(--fg)}
+.toc a.active{background:var(--brand-light);color:var(--brand-deep);font-weight:500}
+#results .r{font:13px Inter;color:var(--mut);padding:4px 8px;cursor:pointer;border-radius:6px}
+#results .r:hover{color:var(--fg);background:var(--line)}
+main{max-width:720px}
+main h2,main h3{scroll-margin-top:76px}
+.src{font:13px Inter;color:var(--mut);border-left:3px solid var(--brand);padding:4px 0 4px 12px;margin:0 0 8px}
+article h1{font-size:40px;font-weight:600;letter-spacing:-.02em;line-height:1.15;margin:.1em 0 .5em}
+article p{margin:14px 0;color:var(--text2)}
+article h2{font-size:24px;font-weight:600;letter-spacing:-.01em;margin:38px 0 12px;padding-bottom:8px;border-bottom:1px solid var(--line)}
+article h3{font-size:19px;font-weight:600;margin:24px 0 8px}
+article h4{font-size:17px;font-weight:600;margin:18px 0 6px}
+article ul{margin:12px 0;padding-left:22px;color:var(--text2)}
+article li{margin:7px 0;line-height:1.55}
+article code{font:13px Geist Mono,ui-monospace,Menlo,Consolas,monospace;
+  background:var(--brand-light);color:var(--brand-deep);padding:2px 6px;border-radius:6px}
+.code code{background:none;color:var(--code-fg);padding:0}
+.out{background:var(--line);color:var(--mut);border-radius:10px;padding:12px 16px;overflow:auto;
+  margin:8px 0 16px;font:13px/1.5 Geist Mono,ui-monospace,Menlo,Consolas,monospace;
+  white-space:pre;border-left:3px solid var(--brand)}
+.code{position:relative;background:var(--code-bg);color:var(--code-fg);border-radius:12px;
+  padding:18px 16px;overflow:auto;margin:16px 0;
+  font:13px/1.55 Geist Mono,ui-monospace,Menlo,Consolas,monospace;white-space:pre;border:1px solid var(--code-line)}
+.copy{position:absolute;top:8px;right:8px;border:1px solid #30363d;background:#161b22;color:#8b949e;
+  border-radius:6px;font:11px Inter;cursor:pointer;padding:3px 9px}
+.copy:hover{color:#fff}
+.ex{background:var(--bg);border:1px solid var(--line);border-radius:var(--radius);padding:18px 20px;margin:14px 0}
+.ex h4{margin:0 0 8px;color:var(--fg)}
+.ex h4::before{content:"▍";color:var(--brand);margin-right:6px}
+.ex textarea{width:100%;min-height:96px;font:13px Geist Mono,ui-monospace,monospace;padding:10px;
+  border:1px solid var(--line2);border-radius:10px;background:var(--bg);color:var(--fg);outline:none;resize:vertical}
+.ex textarea:focus{border-color:var(--brand);box-shadow:0 0 0 3px var(--brand-light)}
+.nav{display:flex;justify-content:space-between;margin:44px 0 0;gap:12px}
+.navbtn{font:14px Inter;color:var(--fg);text-decoration:none;border:1px solid var(--line2);
+  border-radius:var(--pill);padding:9px 18px;transition:.15s}
+.navbtn:hover{border-color:var(--brand);color:var(--brand)}
+.muted{color:var(--mut);font:14px Inter}
+.lede{font:15px Inter;color:var(--mut);margin:26px 0 4px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:16px;margin-top:18px}
+.card{display:flex;gap:14px;align-items:center;border:1px solid var(--line);border-radius:var(--radius);
+  padding:16px 18px;text-decoration:none;color:var(--fg);transition:.15s;background:var(--bg)}
+.card:hover{border-color:var(--brand);transform:translateY(-1px)}
+.card .num{font:600 12.5px Inter;color:var(--brand-deep);background:var(--brand-light);border-radius:8px;
+  padding:4px 9px;white-space:nowrap}
+.card .ct{display:flex;flex-direction:column}
+.card .ct b{font:600 15px Inter;letter-spacing:-.01em}
+.card .chk{margin-left:auto;font-size:18px;color:var(--mut)}
+.card.done{border-color:var(--brand)}
+.card.done .chk{color:var(--brand)}
+#count{font:14px Inter;color:var(--mut)}
+@media (max-width:820px){
+  .layout{grid-template-columns:1fr;gap:0}
+  .side{border-right:none;border-bottom:1px solid var(--line);position:static;max-height:none;
+    padding:0 0 16px;margin-bottom:20px}
+  article h1{font-size:32px}
+}
+</style></head>
+<body>
+<div id="prog"></div>
+<header><div class="wrap"><div class="brand"><span class="dot"></span><strong>Python Crash Course (3rd ed.)</strong></div>
+<button id="done" onclick="toggleDone('python-crash-course',11)">Mark complete</button></div></header>
+<div class="wrap layout">
+<aside class="side">
+<a class="all" href="index.html">← All chapters</a>
+<input id="q" placeholder="Search this chapter…" oninput="search()">
+<nav class="toc"><a class="toci" href="ch01.html">Ch 1 · Chapter 1: Getting Started</a>
+<a class="toci" href="ch02.html">Ch 2 · Chapter 2: Variables and Simple Data Types</a>
+<a class="toci" href="ch03.html">Ch 3 · Chapter 3: Introducing Lists</a>
+<a class="toci" href="ch04.html">Ch 4 · Chapter 4: Working with Lists</a>
+<a class="toci" href="ch05.html">Ch 5 · Chapter 5: if Statements</a>
+<a class="toci" href="ch06.html">Ch 6 · Chapter 6: Dictionaries</a>
+<a class="toci" href="ch07.html">Ch 7 · Chapter 7: User Input and while Loops</a>
+<a class="toci" href="ch08.html">Ch 8 · Chapter 8: Functions</a>
+<a class="toci" href="ch09.html">Ch 9 · Chapter 9: Classes</a>
+<a class="toci" href="ch10.html">Ch 10 · Chapter 10: Files and Exceptions</a>
+<a class="toci active" href="ch11.html">Ch 11 · Chapter 11: Testing Your Code</a>
+<a class="toci" href="ch12.html">Ch 12 · Chapter 12: A Ship That Fires Bullets (Pygame intro)</a>
+<a class="toci" href="ch13.html">Ch 13 · Chapter 13: Aliens! (Pygame, cont.)</a>
+<a class="toci" href="ch14.html">Ch 14 · Chapter 14: Scoring (Pygame, cont.)</a>
+<a class="toci" href="ch15.html">Ch 15 · Chapter 15: Generating Data (matplotlib / pygal)</a>
+<a class="toci" href="ch16.html">Ch 16 · Chapter 16: Downloading Data (CSV / JSON)</a>
+<a class="toci" href="ch17.html">Ch 17 · Chapter 17: Working with APIs</a>
+<a class="toci" href="ch18.html">Ch 18 · Chapters 18-20: Web Applications (Django)</a>
+<a class="toci" href="ch21.html">Ch 21 · Chapter 21: Python Since the Book (3.12–3.14)</a></nav>
+<div id="results"></div>
+</aside>
+<main>
+<p class="src">Source: PCC 3rd ed., Ch 11 — original notes, not a book copy</p>
+<article><h1>Chapter 11: Testing Your Code</h1>
+<p>Tests are your regression net. For parsers, decoders, and sanitizers a test suite is what proves malformed input raises instead of crashing silently.</p>
+<h2>pytest vs unittest on this host</h2>
+<p><code>pytest</code> is not installed (3rd-party). <code>unittest</code> ships with the stdlib and runs with plain <code>python3</code>, so we use it here. If you later <code>pip install pytest</code>, the patterns below port 1:1 (just swap <code>assertEqual</code> for <code>assert</code>, keep the same cases). Either way: one behavior per test, name the test by the condition.</p>
+<h2>A parser to test</h2>
+<pre class="code code-python"><button class="copy" onclick="copy(this)">copy</button><code>def parse_ports(s):
+    &quot;&quot;&quot;&#x27;22,80,443&#x27; -&gt; [22,80,443]; raises ValueError on bad token.&quot;&quot;&quot;
+    if s.strip() == &quot;&quot;:
+        return []
+    out = []
+    for tok in s.split(&quot;,&quot;):
+        tok = tok.strip()
+        if not tok.isdigit():
+            raise ValueError(f&quot;invalid port: {tok!r}&quot;)
+        p = int(tok)
+        if not (0 &lt; p &lt; 65536):
+            raise ValueError(f&quot;port out of range: {p}&quot;)
+        out.append(p)
+    return out</code></pre>
+<h2>unittest: structure</h2>
+<p>Subclass <code>unittest.TestCase</code>. <code>test_*</code> methods use <code>assert*</code> helpers. <code>assertRaises</code> checks that bad input raises the expected error.</p>
+<pre class="code code-python"><button class="copy" onclick="copy(this)">copy</button><code>import unittest
+
+class TestParsePorts(unittest.TestCase):
+    def test_happy_path(self):
+        self.assertEqual(parse_ports(&quot;22,80,443&quot;), [22, 80, 443])
+    def test_empty(self):
+        self.assertEqual(parse_ports(&quot;&quot;), [])
+        self.assertEqual(parse_ports(&quot;  &quot;), [])
+    def test_bad_token(self):
+        with self.assertRaises(ValueError):
+            parse_ports(&quot;22,x&quot;)
+    def test_range(self):
+        with self.assertRaises(ValueError):
+            parse_ports(&quot;99999&quot;)
+
+if __name__ == &quot;__main__&quot;:
+    unittest.main()</code></pre>
+<p>Run it:</p>
+<pre class="out code-text">$ python3 c11_test.py -v
+test_bad_token (__main__.TestParsePorts.test_bad_token) ... ok
+test_empty (__main__.TestParsePorts.test_empty) ... ok
+test_happy_path (__main__.TestParsePorts.test_happy_path) ... ok
+test_range (__main__.TestParsePorts.test_range) ... ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 0.001s
+
+OK</pre>
+<h2>What to test (the boundary)</h2>
+<p>Not just the happy path. Cover: empty input, whitespace-only, malformed tokens, out-of-range numbers, duplicate ports, huge input. Fuzz a parser with junk and assert it raises, not silently returns <code>[]</code>.</p>
+<h2>Security angle</h2>
+<p>A sanitizer that &quot;fails open&quot; is a vulnerability. Tests pin the failure mode: assert that <code>parse_ports(&quot;22,;rm -rf&quot;)</code> raises, so a future refactor can&#x27;t quietly start returning <code>[22]</code>. Your tests are the spec.</p>
+<h2>Exercise: test a parser</h2>
+<p>Put <code>parse_ports(s)</code> (above) in <code>lab/ch11_parse.py</code>, then write <code>lab/test_parse.py</code> with <code>unittest</code> cases for: happy path, empty, bad token, and out-of-range. Run <code>python3 -m unittest lab.test_parse -v</code> (or <code>python3 lab/test_parse.py -v</code>). Add a 5th case for a non-numeric injection string like <code>&quot;22,;DROP&quot;</code> and confirm it raises <code>ValueError</code>.</p>
+<h2 class="practice">Practice</h2><div class="ex" data-id="test-a-parser"><h4>Exercise test a parser</h4><textarea placeholder="Write/paste your solution here (saved locally)..." oninput="saveEx(&quot;python-crash-course&quot;,&quot;test-a-parser&quot;,this.value)"></textarea></div>
+<div class="nav"><a class="navbtn" href="ch10.html">← Prev</a><a class="navbtn" href="ch12.html">Next →</a></div>
+</article>
+</main></div>
+<script>
+const TK="python-crash-course", N=11;
+function setProg(){let s=document.scrollingElement.scrollTop, h=document.scrollingElement.scrollHeight-innerHeight;
+document.querySelector('#prog').innerHTML='<i style="width:'+(s/h*100)+'%"></i>'}
+addEventListener('scroll',setProg);setProg();
+function copy(b){let t=b.parentElement.querySelector('code').innerText;navigator.clipboard.writeText(t);b.textContent='copied'}
+function saveEx(tk,id,v){localStorage.setItem(tk+':ex:'+id,v)}
+function toggleDone(tk,n){let k=tk+':ch'+n;let on=localStorage.getItem(k);
+if(on){localStorage.removeItem(k)}else{localStorage.setItem(k,1)}syncDone()}
+function syncDone(){let b=document.getElementById('done');if(localStorage.getItem(TK+':ch'+N)){b.classList.add('on');b.textContent='Completed ✓'}else{b.classList.remove('on');b.textContent='Mark complete'}}
+function search(){let q=document.getElementById('q').value.toLowerCase();let r=document.getElementById('results');let ps=[...document.querySelectorAll('article p')];
+r.innerHTML='';if(!q)return;ps.forEach(function(p){if(p.innerText.toLowerCase().includes(q)){let d=document.createElement('div');d.className='r';d.textContent=p.innerText.slice(0,60)+'…';d.onclick=function(){p.scrollIntoView({behavior:'smooth'})};r.appendChild(d)}})}
+document.querySelectorAll('.ex textarea').forEach(function(t){let id=t.parentElement.dataset.id;t.value=localStorage.getItem(TK+':ex:'+id)||''});
+syncDone();
+</script>
+</body></html>
